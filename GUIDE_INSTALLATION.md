@@ -1,6 +1,6 @@
-# Guide Officiel d'Installation & Prise en Main — D-lices
+# Guide Officiel d'Installation & Prise en Main — D-lices (`dembasolution.com`)
 
-> **Application autonome Web & Mobile (PWA) pour Boulangerie & Pâtisserie**
+> **Application autonome Web & Mobile (PWA) pour Boulangerie & Pâtisserie — par Demba Solution**
 > Compatible Smartphone Android · iPhone / iPad · Tablette Caisse · Ordinateur Windows / macOS / Linux
 
 ---
@@ -11,32 +11,35 @@
 
 ### Sur Android (Téléphone livreur / Tablette caisse)
 1. Ouvrez **Google Chrome** ou **Microsoft Edge**.
-2. Allez sur l'adresse de votre serveur D-lices : `https://votre-domaine.com`.
+2. Allez sur **`https://dembasolution.com`**.
 3. Touchez le bandeau doré **« Installer l'app »** en haut de l'écran (ou le menu `⋮` → **Ajouter à l'écran d'accueil / Installer l'application**).
 4. L'icône **D-lices** apparaît sur votre écran d'accueil et s'ouvre en plein écran comme une application native.
 
 ### Sur iPhone & iPad (iOS / iPadOS)
-1. Ouvrez **Safari** et accédez à `https://votre-domaine.com`.
+1. Ouvrez **Safari** et accédez à **`https://dembasolution.com`**.
 2. Touchez le bouton **Partager** (carré avec une flèche vers le haut).
 3. Faites défiler et touchez **« Sur l'écran d'accueil »**, puis **Ajouter**.
 
 ### Sur Ordinateur (Windows, macOS, Linux — Caisse principale & Bureau)
-1. Ouvrez **Google Chrome** ou **Microsoft Edge** sur `https://votre-domaine.com`.
+1. Ouvrez **Google Chrome** ou **Microsoft Edge** sur **`https://dembasolution.com`**.
 2. Cliquez sur l'icône **Installer D-lices** à droite de la barre d'adresse (ou sur le bandeau doré dans l'application).
 3. L'application s'installe comme un logiciel de bureau indépendant avec raccourci sur le Bureau / barre des tâches.
 
 ---
 
-## 2. Activer la Clé d'Installation Illimitée (Multi-Postes)
+## 2. Grille Tarifaire & Activation de la Clé d'Installation Illimitée
 
-Chaque clé d'installation **D-lices** est **valable à vie** et autorise un nombre précis d'appareils simultanés selon votre niveau :
-- **Starter** : 2 postes simultanés
-- **Pro** : 5 postes simultanés
-- **Entreprise** : 15 postes simultanés
-- **Réseau** : 50 postes simultanés
+Chaque clé d'installation **D-lices** est **valable à vie** (paiement unique, zéro abonnement mensuel obligatoire) :
+
+| Niveau | Postes simultanés | Tarif Officiel (À vie) |
+|---|---|---|
+| **Starter** | 2 postes simultanés | **50 000 FCFA** |
+| **Pro** *(Le plus choisi)* | 5 postes simultanés | **75 000 FCFA** |
+| **Entreprise** | 15 postes simultanés | **100 000 FCFA** |
+| **Réseau** | 50 postes simultanés | **200 000 FCFA** |
 
 ### Étapes d'activation sur chaque poste
-1. Ouvrez **D-lices** → menu **Licence & Mises à jour**.
+1. Ouvrez **D-lices** → menu **Licence & Mises à jour** (ou achetez une clé sur `https://dembasolution.com/installer`).
 2. Dans le champ **« Activer une nouvelle clé d'installation signée »**, saisissez votre clé reçue après achat Maketou ou paiement direct (format `DLCS-PR5-XXXX-XXXX-XXXXXX`).
 3. Cliquez sur **Vérifier & Activer** : l'appareil est lié cryptographiquement (anti-clonage).
 4. **En cas de perte ou de changement d'appareil** : le gérant peut cliquer sur **Libérer / Révoquer** face à l'ancien appareil pour libérer immédiatement la place pour le nouveau poste.
@@ -68,7 +71,7 @@ Ouvrez **Synchro Cloud / QR / BT** selon votre situation :
 
 | Situation | Méthode recommandée | Fonctionnement |
 |---|---|---|
-| **Avec Internet (Wi-Fi / 4G)** | **Cloud Privé Entreprise** | Cliquez sur **Synchroniser & Fusionner** : envoi chiffré AES-256-GCM vers le serveur privé de votre entreprise et fusion sans écraser les ventes des autres postes. |
+| **Avec Internet (Wi-Fi / 4G)** | **Cloud Privé Entreprise** | Cliquez sur **Synchroniser & Fusionner** : envoi chiffré AES-256-GCM vers le serveur privé et fusion sans écraser les ventes des autres postes. |
 | **Sans Internet (rapide, tout appareil)** | **Transfert QR Code** | Sur le poste source : **Envoyer (Afficher QR)** → choisissez *Ventes du jour* ou *Base complète*. Sur le poste cible : **Recevoir (Scanner QR)** et pointez la caméra. |
 | **Sans Internet (proximité)** | **Transfert Bluetooth** | Sur Android/Windows/macOS Chrome : **Envoyer via Web Bluetooth (BLE)** ou **Partage Bluetooth OS / AirDrop (`.dlices`)**, puis importez le fichier `.dlices` sur l'autre appareil. |
 
@@ -90,13 +93,15 @@ Ouvrez **Synchro Cloud / QR / BT** selon votre situation :
 
 ---
 
-## 7. Déploiement Serveur / VPS (Pour l'Éditeur ou le Cloud Privé de l'Entreprise)
+## 7. Déploiement Serveur / VPS pour `dembasolution.com`
 
-### Prérequis serveur
+### Prérequis DNS & Serveur
 - Un VPS Linux (Ubuntu 22.04 / 24.04) avec **Docker** (recommandé) ou **Node.js 22**.
-- Un nom de domaine pointant vers l'adresse IP du serveur (ex. `app.dlices-boulangerie.com`).
+- Dans votre zone DNS `dembasolution.com`, créez deux enregistrements `A` pointant vers l'adresse IP publique de votre VPS :
+  - `@` (`dembasolution.com`) → `IP_DE_VOTRE_VPS`
+  - `www` (`www.dembasolution.com`) → `IP_DE_VOTRE_VPS`
 
-### Installation en 3 commandes
+### Installation en 3 commandes (Caddyfile déjà configuré pour `dembasolution.com`)
 ```bash
 # 1. Se placer dans le dossier du projet
 cd d-lices
@@ -104,20 +109,26 @@ cd d-lices
 # 2. Générer automatiquement les secrets 256 bits (.env.local) et lancer D-lices
 ./scripts/deploy-vps.sh
 
-# 3. Activer HTTPS automatique gratuit (Caddy)
+# 3. Activer HTTPS automatique gratuit Let's Encrypt pour dembasolution.com
 sudo apt-get update && sudo apt-get install -y caddy
 sudo cp Caddyfile /etc/caddy/Caddyfile
-# Modifiez app.votre-domaine.com dans /etc/caddy/Caddyfile puis :
 sudo systemctl reload caddy
 ```
 
-### Vos 3 URLs après déploiement
-- `https://votre-domaine.com/` → **Application D-lices** (clients & postes boulangerie)
-- `https://votre-domaine.com/installer` → **Page vitrine commerciale & achat de clés**
-- `https://votre-domaine.com/admin-editeur` → **Console Éditeur protégée** (utilisez la `EDITOR_MASTER_KEY` affichée par `deploy-vps.sh`)
+### Vos 3 URLs officielles après déploiement
+- `https://dembasolution.com/` → **Application D-lices** (clients & postes boulangerie)
+- `https://dembasolution.com/installer` → **Page vitrine commerciale & achat de clés** (50 000 / 75 000 / 100 000 / 200 000 FCFA)
+- `https://dembasolution.com/admin-editeur` → **Console Éditeur protégée** (utilisez la `EDITOR_MASTER_KEY` affichée par `deploy-vps.sh`)
 
-### Configuration Webhook Maketou
-Dans votre tableau de bord **Maketou** :
-- **URL Webhook** : `https://votre-domaine.com/api/webhooks/maketou`
-- **Secret HMAC** : copiez la valeur `MAKETOU_WEBHOOK_SECRET` de votre fichier `.env.local`
-- **Sauvegarde serveur** : sauvegardez régulièrement le volume Docker `dlices_vault` (`/app/.dlices-cloud-vault`).
+### Paiement Maketou (Simple, sans webhook)
+Aucun webhook n'est nécessaire :
+1. Renseignez votre lien de boutique `MAKETOU_STORE_URL` (ou vos 4 liens produit par niveau : `MAKETOU_URL_STARTER`, `MAKETOU_URL_PRO`, `MAKETOU_URL_ENTERPRISE`, `MAKETOU_URL_NETWORK`) dans `.env.local`.
+2. Chaque commande client est automatiquement enregistrée dans **`https://dembasolution.com/admin-editeur`** : vous validez le paiement en 1 clic et envoyez la clé signée `DLCS-...` par WhatsApp.
+3. **Sauvegarde serveur** : sauvegardez régulièrement le volume Docker `dlices_vault` (`/app/.dlices-cloud-vault`).
+
+---
+
+## 8. Support Officiel — Demba Solution
+- **Site & Application** : `https://dembasolution.com`
+- **Email Support** : `support@dembasolution.com`
+- **Téléphone / WhatsApp** : `+221 70 848 42 98`

@@ -705,10 +705,30 @@ export default function LicenseUpdateView({
               </div>
             ) : (
               <div className="space-y-2 text-[#6C594E]">
-                <p className="font-semibold text-[#241813]">Sécurité cryptographique des clés :</p>
+                <p className="font-semibold text-[#241813]">Sécurité cryptographique &amp; Support :</p>
                 <p>• Clés signées en <strong>HMAC-SHA256</strong> côté serveur (anti-clonage).</p>
-                <p>• <strong>Maketou</strong> : émission automatique via webhook sécurisé.</p>
+                <p>• <strong>Maketou</strong> : lien de paiement direct (sans webhook), validation en 1 clic dans la Console Éditeur &amp; envoi WhatsApp.</p>
                 <p>• <strong>Paiement direct (Caisse / Virement)</strong> : référence générée et activation immédiate après validation.</p>
+                <div className="mt-2 rounded-xl border border-[#EAE0D5] bg-[#FAF6F0] p-2.5 text-[11px]">
+                  <p className="font-semibold text-[#241813]">Support Officiel Demba Solution</p>
+                  <p className="mt-0.5">
+                    Email :{" "}
+                    <a href="mailto:support@dembasolution.com" className="font-medium text-[#C07324] underline">
+                      support@dembasolution.com
+                    </a>
+                  </p>
+                  <p>
+                    Tél / WhatsApp :{" "}
+                    <a
+                      href="https://wa.me/221708484298"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-medium text-[#25694A] underline"
+                    >
+                      +221 70 848 42 98
+                    </a>
+                  </p>
+                </div>
               </div>
             )}
           </div>

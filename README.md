@@ -20,10 +20,14 @@ Application **100% souveraine (sans Supabase)**, ultra-légère (5 dépendances 
 - **Multi-utilisateurs RBAC** + **Licences Illimitées anti-clonage (`DLCS-...`)** + **Mises à jour rapides par code (`UPD-...`)** sans jamais toucher aux données client.
 - **Console Éditeur (`/admin-editeur`)** : back-office protégé (`EDITOR_MASTER_KEY`) pour émettre les clés `DLCS`, valider les paiements directs (caisse/virement) & Maketou, révoquer des licences piratées et publier de nouveaux codes `UPD`.
 
-## Déploiement Cloud Privé en 1 Commande (Docker / VPS / Serveur Interne)
+## Déploiement sur `dembasolution.com` (Docker / VPS / Caddy HTTPS)
 ```bash
-cp .env.example .env.local
-# Éditez .env.local (EDITOR_MASTER_KEY, secrets HMAC, clé AES-256, Maketou)
-docker compose up -d --build
+./scripts/deploy-vps.sh
+sudo cp Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
 ```
 Les données chiffrées du coffre-fort Cloud Entreprise et du registre Éditeur sont conservées dans le volume persistant `dlices_vault` (`/app/.dlices-cloud-vault`).
+
+- **Domaine officiel** : `https://dembasolution.com` (Vitrine : `/installer` · Console Éditeur : `/admin-editeur`)
+- **Tarifs clés à vie** : Starter **50 000 FCFA** (2 postes) · Pro **75 000 FCFA** (5 postes) · Entreprise **100 000 FCFA** (15 postes) · Réseau **200 000 FCFA** (50 postes)
+- **Paiement Maketou** : liens directs produit sans webhook
+- **Support Demba Solution** : `support@dembasolution.com` · `+221 70 848 42 98`

@@ -11,7 +11,8 @@ if [ ! -f ".env.local" ]; then
   EDITOR_KEY="DLICES-$(openssl rand -hex 4 2>/dev/null | tr '[:lower:]' '[:upper:]' || echo 'ADMIN2026')"
 
   cat > .env.local <<EOF
-# Configuration auto-générée pour D-lices Cloud Privé
+# Configuration auto-générée pour D-lices Cloud Privé (dembasolution.com)
+NEXT_PUBLIC_APP_URL=https://dembasolution.com
 ENTERPRISE_STORAGE_DIR=.dlices-cloud-vault
 ENTERPRISE_CLOUD_ENCRYPTION_KEY=$(gen_hex)
 EDITOR_MASTER_KEY=${EDITOR_KEY}
@@ -19,10 +20,15 @@ LICENSE_SIGNING_SECRET=$(gen_hex)
 UPDATE_SIGNING_SECRET=$(gen_hex)
 ACCESS_TOKEN_SECRET=$(gen_hex)
 MAKETOU_STORE_URL=https://maketou.com/d-lices
-MAKETOU_WEBHOOK_SECRET=$(gen_hex)
+# Optionnel : liens produit Maketou dédiés par niveau (aucun webhook requis)
+# MAKETOU_URL_STARTER=
+# MAKETOU_URL_PRO=
+# MAKETOU_URL_ENTERPRISE=
+# MAKETOU_URL_NETWORK=
 DIRECT_BANK_IBAN=CI93 CI00 8011 1100 1234 5678 9012
-DIRECT_BANK_HOLDER=D-LICES SOLUTIONS SARL
-DIRECT_CASH_PHONE=+225 07 00 00 00 00
+DIRECT_BANK_HOLDER=DEMBA SOLUTION / D-LICES
+DIRECT_CASH_PHONE=+221 70 848 42 98
+SUPPORT_EMAIL=support@dembasolution.com
 EOF
   chmod 600 .env.local
   echo "✅ Fichier .env.local créé (permissions 600)."
@@ -34,10 +40,10 @@ fi
 if command -v docker >/dev/null 2>&1; then
   echo "🐳 Construction et démarrage du conteneur Docker D-lices..."
   docker compose up -d --build
-  echo "✅ D-lices est en ligne sur le port 3000 !"
-  echo "   • Application : http://VOTRE_IP:3000/"
-  echo "   • Page Vitrine : http://VOTRE_IP:3000/installer"
-  echo "   • Console Éditeur : http://VOTRE_IP:3000/admin-editeur"
+  echo "✅ D-lices est en ligne sur le port 3000 (prêt pour https://dembasolution.com) !"
+  echo "   • Application     : https://dembasolution.com/"
+  echo "   • Page Vitrine    : https://dembasolution.com/installer"
+  echo "   • Console Éditeur : https://dembasolution.com/admin-editeur"
 else
   echo "📦 Docker non détecté — déploiement natif Node.js..."
   npm ci

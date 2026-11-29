@@ -107,24 +107,34 @@ async function run() {
   assert.equal(actRevoked.data.code, "LICENSE_REVOKED_BY_EDITOR");
   console.log("  ✓ Multi-postes (2/2 max), blocage 3e poste cloné & Kill-Switch Éditeur vérifiés");
 
-  // 5. Webhook Maketou HMAC
-  const webhookPayload = JSON.stringify({ plan: "pro", reference: "MKT-AUTO-001" });
-  const badWebhook = await fetch(`${BASE}/api/webhooks/maketou`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-maketou-signature": "sha256=deadbeef" },
-    body: webhookPayload,
-  });
-  assert.equal(badWebhook.status, 401);
-
-  const mktSecret = process.env.MAKETOU_WEBHOOK_SECRET || "d-lices-maketou-webhook-secret-2026";
-  const goodSig = crypto.createHmac("sha256", mktSecret).update(webhookPayload).digest("hex");
-  const goodWebhook = await fetch(`${BASE}/api/webhooks/maketou`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-maketou-signature": `sha256=${goodSig}` },
-    body: webhookPayload,
-  });
-  assert.equal(goodWebhook.status, 200);
-  console.log("  ✓ Webhook Maketou HMAC-SHA256 validé");
+  // 5. Commande Maketou directe (sans webhook) + vérification des tarifs officiels & validation Éditeur
+  const expectedPrices = [
+    ["starter", 50000],
+    ["pro", 75000],
+    ["enterprise", 100000],
+    ["network", 200000],
+  ];
+  let lastOrderId = "";
+  for (const [tierCode, expectedAmount] of expectedPrices) {
+    const orderRes = await jsonPost("/api/license/purchase", {
+      tierCode,
+      paymentChannel: "maketou",
+      buyerName: `Boulangerie Test ${tierCode}`,
+      buyerPhone: "+221 70 848 42 98",
+    });
+    assert.equal(orderRes.status, 200);
+    assert.equal(orderRes.data.order.amountFcfa, expectedAmount);
+    assert.ok(orderRes.data.order.maketouUrl);
+    lastOrderId = orderRes.data.order.id;
+  }
+  const approveMkt = await jsonPost(
+    "/api/editor",
+    { action: "approve_order", orderId: lastOrderId },
+    { Cookie: cookieHeader }
+  );
+  assert.equal(approveMkt.status, 200);
+  assert.ok(approveMkt.data.license.rawKey.startsWith("DLCS-NW50-"));
+  console.log("  ✓ Paiement Maketou direct (sans webhook), grille tarifaire (50k/75k/100k/200k FCFA) & validation Éditeur OK");
 
   // 6. Cloud Privé Entreprise AES-256-GCM Push + Merge + Pull
   const ns = `auto-test-${Date.now()}`;

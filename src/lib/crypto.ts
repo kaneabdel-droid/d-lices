@@ -5,8 +5,6 @@ const LICENSE_SECRET =
   process.env.LICENSE_SIGNING_SECRET || "d-lices-dev-hmac-secret-change-in-production-2026";
 const UPDATE_SECRET =
   process.env.UPDATE_SIGNING_SECRET || "d-lices-update-hmac-secret-change-in-production-2026";
-const MAKETOU_SECRET =
-  process.env.MAKETOU_WEBHOOK_SECRET || "d-lices-maketou-webhook-secret-2026";
 const CLOUD_ENC_SECRET =
   process.env.ENTERPRISE_CLOUD_ENCRYPTION_KEY ||
   "d-lices-enterprise-cloud-aes256-secret-2026";
@@ -188,17 +186,6 @@ export function decryptEnterpriseVault<T = unknown>(
     decipher.final(),
   ]);
   return JSON.parse(decrypted.toString("utf8")) as T;
-}
-
-export function verifyMaketouSignature(rawBody: string, signatureHeader: string | null): boolean {
-  if (!signatureHeader) return false;
-  const expected = crypto
-    .createHmac("sha256", MAKETOU_SECRET)
-    .update(rawBody)
-    .digest("hex");
-  const a = Buffer.from(signatureHeader.replace(/^sha256=/, ""), "utf8");
-  const b = Buffer.from(expected, "utf8");
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 export interface SignedUpdatePackage {

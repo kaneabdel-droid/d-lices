@@ -260,7 +260,7 @@ export default function InstallerLandingPage() {
           </h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {[
-              ["maketou", "Maketou (Paiement Auto)"],
+              ["maketou", "Maketou (Paiement en ligne)"],
               ["direct_cash", "Direct Caisse"],
               ["direct_transfer", "Virement Bancaire"],
             ].map(([id, lbl]) => (
@@ -292,7 +292,7 @@ export default function InstallerLandingPage() {
               required
               value={buyerPhone}
               onChange={(e) => setBuyerPhone(e.target.value)}
-              placeholder="Téléphone WhatsApp (ex: +225...)"
+              placeholder="Téléphone WhatsApp (ex: +221 70 848 42 98)"
               className="input-warm px-3 py-2.5 text-sm"
             />
           </div>
@@ -321,7 +321,7 @@ export default function InstallerLandingPage() {
               )}
               {!orderResult.maketouUrl && orderResult.bankDetails && (
                 <p className="mt-1.5">
-                  IBAN : <strong>{orderResult.bankDetails.iban}</strong> ({orderResult.bankDetails.holder}) · Caisse :{" "}
+                  IBAN : <strong>{orderResult.bankDetails.iban}</strong> ({orderResult.bankDetails.holder}) · Caisse / WhatsApp :{" "}
                   <strong>{orderResult.bankDetails.cashDeskPhone}</strong>
                 </p>
               )}
@@ -329,6 +329,35 @@ export default function InstallerLandingPage() {
           )}
         </form>
       </section>
+
+      <footer className="border-t border-[#E8DFD3] bg-[#221611] py-8 text-[#EBD9C5]">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:text-left lg:px-8">
+          <div>
+            <p className="font-display text-base font-bold text-white">
+              D-lices · Demba Solution (<span className="text-[#F2C382]">dembasolution.com</span>)
+            </p>
+            <p className="mt-0.5 text-xs text-[#C7B4A0]">
+              Support commercial, déploiement boulangerie &amp; validation des clés d&apos;installation
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xs">
+            <a
+              href="mailto:support@dembasolution.com"
+              className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 font-medium text-white transition hover:bg-white/10"
+            >
+              support@dembasolution.com
+            </a>
+            <a
+              href="https://wa.me/221708484298?text=Bonjour%20Demba%20Solution%2C%20je%20souhaite%20des%20informations%20sur%20D-lices."
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-xl bg-[#25694A] px-3.5 py-2 font-semibold text-white transition hover:bg-[#1E523A]"
+            >
+              WhatsApp / Tél : +221 70 848 42 98
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

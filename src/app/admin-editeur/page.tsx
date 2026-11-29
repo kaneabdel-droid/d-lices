@@ -282,7 +282,7 @@ export default function AdminEditeurPage() {
   const buildWhatsAppKeyLink = (phone: string, buyerName: string, key: string, tier: string) => {
     const clean = phone.replace(/[^\d]/g, "");
     const msg = encodeURIComponent(
-      `Bonjour ${buyerName},\n\nVoici votre clé d'installation officielle D-lices (durée illimitée · niveau ${tier.toUpperCase()}) :\n\n*${key}*\n\nSaisissez cette clé dans D-lices > Licence & Mises à jour > Activer une nouvelle clé.\nMerci pour votre confiance !`
+      `Bonjour ${buyerName},\n\nVoici votre clé d'installation officielle D-lices (durée illimitée · niveau ${tier.toUpperCase()}) :\n\n*${key}*\n\n1. Ouvrez https://dembasolution.com sur votre appareil et installez D-lices.\n2. Allez dans Licence & Mises à jour > Activer une nouvelle clé.\n\nSupport Demba Solution : +221 70 848 42 98 · support@dembasolution.com`
     );
     return clean ? `https://wa.me/${clean}?text=${msg}` : `https://wa.me/?text=${msg}`;
   };

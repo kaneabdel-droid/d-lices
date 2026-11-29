@@ -24,6 +24,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://dembasolution.com"),
   title: "D-lices — Gestion Boulangerie & Pâtisserie (Cloud Entreprise, QR & Bluetooth)",
   description:
     "Application autonome, légère et installable (PWA) pour boulangeries et pâtisseries : caisse Mobile Money & Cash, stock, intrants, cérémonies, distributeurs, retours en vrac par sac, comptabilité, synchronisation Cloud Entreprise et transfert local QR Code & Bluetooth.",

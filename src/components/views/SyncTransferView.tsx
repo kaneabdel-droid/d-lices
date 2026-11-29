@@ -695,7 +695,7 @@ export default function SyncTransferView({
                   type="url"
                   value={state.sync.customCloudUrl}
                   onChange={(e) => onUpdateSyncConfig({ customCloudUrl: e.target.value })}
-                  placeholder="https://cloud.votre-boulangerie.com/api/dlices-sync"
+                  placeholder="https://dembasolution.com/api/sync/cloud"
                   className="input-warm font-mono-code mt-1 w-full px-3 py-2 text-xs"
                 />
               </div>

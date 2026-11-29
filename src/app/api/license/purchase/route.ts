@@ -44,9 +44,17 @@ export async function POST(req: NextRequest) {
 
     const maketouStoreBase =
       process.env.MAKETOU_STORE_URL || "https://maketou.com/d-lices";
+    const tierMaketouUrls: Record<LicenseTierCode, string | undefined> = {
+      starter: process.env.MAKETOU_URL_STARTER,
+      pro: process.env.MAKETOU_URL_PRO,
+      enterprise: process.env.MAKETOU_URL_ENTERPRISE,
+      network: process.env.MAKETOU_URL_NETWORK,
+    };
+    const directProductUrl = tierMaketouUrls[tier.code as LicenseTierCode];
     const maketouUrl =
       paymentChannel === "maketou"
-        ? `${maketouStoreBase}/checkout?plan=${tier.code}&ref=${referenceCode}&buyer=${encodeURIComponent(buyerName)}`
+        ? directProductUrl ||
+          `${maketouStoreBase}?plan=${tier.code}&ref=${referenceCode}&amount=${tier.priceFcfa}`
         : undefined;
 
     let issuedKey: string | undefined;
@@ -105,8 +113,9 @@ export async function POST(req: NextRequest) {
         maskedKey,
         bankDetails: {
           iban: process.env.DIRECT_BANK_IBAN || "CI93 CI00 8011 1100 1234 5678 9012",
-          holder: process.env.DIRECT_BANK_HOLDER || "D-LICES SOLUTIONS SARL",
-          cashDeskPhone: process.env.DIRECT_CASH_PHONE || "+225 07 00 00 00 00",
+          holder: process.env.DIRECT_BANK_HOLDER || "DEMBA SOLUTION / D-LICES",
+          cashDeskPhone: process.env.DIRECT_CASH_PHONE || "+221 70 848 42 98",
+          supportEmail: process.env.SUPPORT_EMAIL || "support@dembasolution.com",
         },
         createdAt: new Date().toISOString().slice(0, 10),
       },

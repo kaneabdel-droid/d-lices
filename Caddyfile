@@ -1,8 +1,12 @@
 # D-lices — Configuration HTTPS Automatique (Let's Encrypt via Caddy)
-# Remplacez app.votre-domaine.com par votre vrai nom de domaine pointant vers votre VPS.
+# Domaine officiel configuré : dembasolution.com
 # Le HTTPS est obligatoire pour l'installation PWA, la caméra QR Code et Web Bluetooth.
 
-app.votre-domaine.com {
+www.dembasolution.com {
+    redir https://dembasolution.com{uri} permanent
+}
+
+dembasolution.com {
     encode zstd gzip
     reverse_proxy 127.0.0.1:3000
 }
