@@ -1,26 +1,131 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-canvas: #faf6f0;
+  --bg-surface: #ffffff;
+  --bg-sand: #f2ebe0;
+  --bg-espresso: #221611;
+  --bg-espresso-soft: #2e1f18;
+
+  --text-primary: #241813;
+  --text-secondary: #6c594e;
+  --text-muted: #8f7c70;
+
+  --accent-crust: #c07324;
+  --accent-crust-hover: #a65f17;
+  --accent-terracotta: #a64123;
+  --accent-sage: #25694a;
+  --accent-amber-soft: #fdf3e4;
+
+  --border-warm: #e8dfd3;
+  --border-strong: #d7c9b8;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-sand: var(--bg-sand);
+  --color-espresso: var(--bg-espresso);
+  --color-crust: var(--accent-crust);
+  --color-terracotta: var(--accent-terracotta);
+  --color-sage: var(--accent-sage);
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.font-mono-code {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+.bakery-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-warm);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(34, 22, 17, 0.04), 0 8px 24px -16px rgba(34, 22, 17, 0.09);
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.bakery-card-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 4px 12px rgba(34, 22, 17, 0.06), 0 14px 28px -16px rgba(192, 115, 36, 0.2);
+}
+
+.btn-primary {
+  background: var(--accent-crust);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-crust-hover);
+  box-shadow: 0 6px 16px -6px rgba(192, 115, 36, 0.45);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn-secondary {
+  background: var(--bg-sand);
+  color: var(--text-primary);
+  font-weight: 600;
+  border: 1px solid var(--border-warm);
+  border-radius: 0.75rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #e9dfd0;
+  border-color: var(--border-strong);
+}
+
+.input-warm {
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.7rem;
+  color: var(--text-primary);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-warm:focus {
+  outline: none;
+  border-color: var(--accent-crust);
+  box-shadow: 0 0 0 3px rgba(192, 115, 36, 0.16);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d7c9b8;
+  border-radius: 999px;
+}
+
+.safe-pb {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }

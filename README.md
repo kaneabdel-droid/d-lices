@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# D-lices — Application Autonome Web & Mobile (PWA) pour Boulangerie & Pâtisserie
 
-## Getting Started
+Application **100% souveraine (sans Supabase)**, ultra-légère (5 dépendances runtime), responsive et installable sur tout appareil (téléphone Android/iOS, tablette caisse, ordinateur Windows/macOS/Linux) construite avec **Next.js 16 (App Router)** et **Tailwind CSS**.
 
-First, run the development server:
+## Synchronisation Multi-Appareils & Stockage Haute Capacité
+1. **Stockage Local IndexedDB** (`src/lib/indexed-db.ts`) : persistance hors-ligne haute capacité (sans limite 5 Mo) pour conserver des années de ventes, signatures tactiles, fournées et Rapports Z.
+2. **Cloud Privé de l'Entreprise (`/api/sync/cloud`)** : coffre-fort chiffré **AES-256-GCM + signature HMAC-SHA256** auto-hébergé ou relais HTTPS vers un serveur privé externe (NAS, VPS, Nextcloud, API interne).
+3. **Transfert Local Hors-Ligne via QR Code** : QR simples ou multi-trames (`DLCSQ|...`) + scanner caméra natif (téléphone ↔ tablette ↔ ordinateur, 0 Internet).
+4. **Transfert Local Hors-Ligne via Bluetooth** : Web Bluetooth GATT (`UUID 0000fd01-...`) + relais natif OS Bluetooth / AirDrop via paquets signés `.dlices`.
 
+## Modules Métier & Sécurité
+- **Caisse (POS)** : tarif détail & kiosque, paiement Cash (rendu monnaie), Wave, Orange Money, MTN MoMo, Moov Money, Virement & Mixte.
+- **Tickets Thermiques (58/80 mm), Reçus WhatsApp & Signature Tactile** : impression calibrée POS USB/Bluetooth, partage 1-clic WhatsApp (caisse, devis cérémonies, bons de livraison, Rapports Z, reçus paie) et signature au doigt lors des livraisons.
+- **Production & Fiches Recettes** : déduction auto des intrants (farine 50 kg, beurre, levure, œufs, sucre, emballages), rendement réel par sac 50 kg, coût de revient réel & prévision achats.
+- **Stock, Offres/Services & Intrants** : produits finis, packs promos, matières premières et alertes seuils.
+- **Commandes Clients & Cérémonies** : mariages, baptêmes, anniversaires, devis, acomptes & soldes.
+- **Distributeurs (Kiosques & Boutiques) & Livraisons** : quotas, créances, tournées signées.
+- **Retours & Revente en Vrac par Sac** : pain sec, chapelure, élevage + taux de récupération financière.
+- **Comptabilité, Rapport Z de Caisse & Paie Équipe** : clôture journalière avec contrôle d'écart espèces/Mobile Money, avances/primes/salaires et export CSV.
+- **Multi-utilisateurs RBAC** + **Licences Illimitées anti-clonage (`DLCS-...`)** + **Mises à jour rapides par code (`UPD-...`)** sans jamais toucher aux données client.
+- **Console Éditeur (`/admin-editeur`)** : back-office protégé (`EDITOR_MASTER_KEY`) pour émettre les clés `DLCS`, valider les paiements directs (caisse/virement) & Maketou, révoquer des licences piratées et publier de nouveaux codes `UPD`.
+
+## Déploiement Cloud Privé en 1 Commande (Docker / VPS / Serveur Interne)
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
+# Éditez .env.local (EDITOR_MASTER_KEY, secrets HMAC, clé AES-256, Maketou)
+docker compose up -d --build
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Les données chiffrées du coffre-fort Cloud Entreprise et du registre Éditeur sont conservées dans le volume persistant `dlices_vault` (`/app/.dlices-cloud-vault`).

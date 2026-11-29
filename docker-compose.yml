@@ -1,0 +1,18 @@
+services:
+  d-lices:
+    build: .
+    container_name: d-lices-boulangerie
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
+    environment:
+      - NODE_ENV=production
+      - ENTERPRISE_STORAGE_DIR=.dlices-cloud-vault
+    volumes:
+      # Persistance garantie du Coffre-fort Cloud AES-256, du registre licences et des MAJ
+      - dlices_vault:/app/.dlices-cloud-vault
+
+volumes:
+  dlices_vault:

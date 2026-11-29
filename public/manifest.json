@@ -1,0 +1,49 @@
+{
+  "name": "D-lices — Gestion Boulangerie & Pâtisserie",
+  "short_name": "D-lices",
+  "description": "Application autonome, légère et multi-postes de gestion boulangerie & pâtisserie avec synchronisation Cloud Entreprise, transfert local QR Code et Bluetooth.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF6F0",
+  "theme_color": "#221611",
+  "lang": "fr",
+  "categories": ["business", "finance", "food", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Caisse Rapide (POS)",
+      "short_name": "Caisse",
+      "url": "/?tab=pos"
+    },
+    {
+      "name": "Synchro Cloud / QR / Bluetooth",
+      "short_name": "Synchro",
+      "url": "/?tab=sync"
+    },
+    {
+      "name": "Fournées & Recettes",
+      "short_name": "Fournil",
+      "url": "/?tab=production"
+    },
+    {
+      "name": "Cérémonies & Commandes",
+      "short_name": "Commandes",
+      "url": "/?tab=orders"
+    }
+  ]
+}

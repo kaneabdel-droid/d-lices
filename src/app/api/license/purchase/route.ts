@@ -1,0 +1,120 @@
+import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
+import { generateSignedLicenseKey } from "@/lib/crypto";
+import { LICENSE_TIERS } from "@/lib/demo-store";
+import {
+  mintAndRecordLicense,
+  readEditorLedger,
+  writeEditorLedger,
+} from "@/lib/editor-ledger";
+import type { LicenseTierCode } from "@/lib/types";
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const {
+      tierCode,
+      paymentChannel,
+      buyerName,
+      buyerPhone,
+      buyerEmail,
+      proofNote,
+      simulateInstantConfirm = false,
+    } = body ?? {};
+
+    const tier = LICENSE_TIERS.find((t) => t.code === tierCode);
+    if (!tier) {
+      return NextResponse.json({ ok: false, error: "Niveau de licence inconnu." }, { status: 400 });
+    }
+    if (!buyerName || !buyerPhone) {
+      return NextResponse.json(
+        { ok: false, error: "Nom du bénéficiaire et numéro de téléphone requis." },
+        { status: 400 }
+      );
+    }
+
+    const prefix =
+      paymentChannel === "maketou"
+        ? "MKT"
+        : paymentChannel === "direct_cash"
+          ? "CASH"
+          : "VIR";
+    const refSuffix = crypto.randomBytes(3).toString("hex").toUpperCase();
+    const referenceCode = `${prefix}-2026-${refSuffix}`;
+
+    const maketouStoreBase =
+      process.env.MAKETOU_STORE_URL || "https://maketou.com/d-lices";
+    const maketouUrl =
+      paymentChannel === "maketou"
+        ? `${maketouStoreBase}/checkout?plan=${tier.code}&ref=${referenceCode}&buyer=${encodeURIComponent(buyerName)}`
+        : undefined;
+
+    let issuedKey: string | undefined;
+    let maskedKey: string | undefined;
+    if (simulateInstantConfirm) {
+      const minted = await mintAndRecordLicense({
+        tierCode: tier.code as LicenseTierCode,
+        buyerName: String(buyerName).trim(),
+        buyerPhone: String(buyerPhone).trim(),
+        paymentChannel,
+        referenceCode,
+      });
+      issuedKey = minted.rawKey;
+      maskedKey = minted.maskedKey;
+    } else {
+      // Pré-valider la signature sans émettre tant que l'éditeur n'a pas approuvé
+      generateSignedLicenseKey(tier.code as LicenseTierCode, referenceCode);
+    }
+
+    // Consigner la commande dans le registre Éditeur (/admin-editeur)
+    const ledger = await readEditorLedger();
+    const orderId = `po-${Date.now()}`;
+    ledger.orders = [
+      {
+        id: orderId,
+        referenceCode,
+        tierCode: tier.code,
+        paymentChannel,
+        buyerName: String(buyerName).trim(),
+        buyerPhone: String(buyerPhone).trim(),
+        proofNote: proofNote ? String(proofNote).trim() : undefined,
+        amountFcfa: tier.priceFcfa,
+        status: simulateInstantConfirm ? "issued" : "pending",
+        issuedKey,
+        createdAt: new Date().toISOString().slice(0, 10),
+      },
+      ...ledger.orders,
+    ];
+    await writeEditorLedger(ledger);
+
+    return NextResponse.json({
+      ok: true,
+      order: {
+        id: orderId,
+        referenceCode,
+        tierCode: tier.code,
+        paymentChannel,
+        buyerName,
+        buyerPhone,
+        buyerEmail: buyerEmail || "",
+        proofNote: proofNote || "",
+        amountFcfa: tier.priceFcfa,
+        status: simulateInstantConfirm ? "issued" : "pending",
+        maketouUrl,
+        issuedKey,
+        maskedKey,
+        bankDetails: {
+          iban: process.env.DIRECT_BANK_IBAN || "CI93 CI00 8011 1100 1234 5678 9012",
+          holder: process.env.DIRECT_BANK_HOLDER || "D-LICES SOLUTIONS SARL",
+          cashDeskPhone: process.env.DIRECT_CASH_PHONE || "+225 07 00 00 00 00",
+        },
+        createdAt: new Date().toISOString().slice(0, 10),
+      },
+    });
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "Impossible de créer la commande de clé d'installation." },
+      { status: 500 }
+    );
+  }
+}
