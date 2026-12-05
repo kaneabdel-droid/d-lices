@@ -3,8 +3,10 @@ import crypto from "crypto";
 import {
   createEditorSessionCookie,
   generateSignedUpdateCode,
+  isStandaloneEditorDisabled,
   mintAndRecordLicense,
   readEditorLedger,
+  verifyDembaBridgeKey,
   verifyEditorMasterKey,
   verifyEditorSessionCookie,
   writeEditorLedger,
@@ -14,19 +16,50 @@ import type { LicenseTierCode } from "@/lib/types";
 
 const COOKIE_NAME = "dlices_editor_session";
 
-function isAuthorized(req: NextRequest): boolean {
-  const cookie = req.cookies.get(COOKIE_NAME)?.value;
-  return verifyEditorSessionCookie(cookie);
+function getAuthContext(req: NextRequest): {
+  authorized: boolean;
+  authMode: "demba_super_admin_bridge" | "standalone_session" | "none";
+  actor: string;
+} {
+  const bridgeHeader = req.headers.get("x-demba-super-admin-key");
+  if (verifyDembaBridgeKey(bridgeHeader)) {
+    return {
+      authorized: true,
+      authMode: "demba_super_admin_bridge",
+      actor: req.headers.get("x-demba-admin-actor") || "Demba Super Admin",
+    };
+  }
+  if (!isStandaloneEditorDisabled()) {
+    const cookie = req.cookies.get(COOKIE_NAME)?.value;
+    if (verifyEditorSessionCookie(cookie)) {
+      return {
+        authorized: true,
+        authMode: "standalone_session",
+        actor: "Console Éditeur",
+      };
+    }
+  }
+  return { authorized: false, authMode: "none", actor: "" };
 }
 
 export async function GET(req: NextRequest) {
-  if (!isAuthorized(req)) {
-    return NextResponse.json({ ok: false, authenticated: false }, { status: 401 });
+  const auth = getAuthContext(req);
+  if (!auth.authorized) {
+    return NextResponse.json(
+      {
+        ok: false,
+        authenticated: false,
+        standaloneDisabled: isStandaloneEditorDisabled(),
+      },
+      { status: 401 }
+    );
   }
   const ledger = await readEditorLedger();
   return NextResponse.json({
     ok: true,
     authenticated: true,
+    authMode: auth.authMode,
+    actor: auth.actor,
     ledger,
     builtinReleases: Object.values(OFFICIAL_UPDATE_PACKAGES),
   });
@@ -38,6 +71,15 @@ export async function POST(req: NextRequest) {
     const { action } = body ?? {};
 
     if (action === "login") {
+      if (isStandaloneEditorDisabled()) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: "Console autonome désactivée — administrez D-lices depuis Demba Super Admin.",
+          },
+          { status: 403 }
+        );
+      }
       const { masterKey = "" } = body;
       if (!verifyEditorMasterKey(String(masterKey))) {
         return NextResponse.json(
@@ -61,8 +103,12 @@ export async function POST(req: NextRequest) {
       return res;
     }
 
-    if (!isAuthorized(req)) {
-      return NextResponse.json({ ok: false, error: "Session éditeur requise." }, { status: 401 });
+    const auth = getAuthContext(req);
+    if (!auth.authorized) {
+      return NextResponse.json(
+        { ok: false, error: "Session éditeur ou clé Demba Super Admin requise." },
+        { status: 401 }
+      );
     }
 
     if (action === "mint_license") {

@@ -185,6 +185,28 @@ async function run() {
   assert.equal(locked.data.locked, true);
   console.log("  ✓ Verrouillage anti-brute-force PIN (429 après 5 échecs) vérifié");
 
+  // 9. Pont Sécurisé Demba Super Admin (X-Demba-Super-Admin-Key)
+  const badBridge = await fetch(`${BASE}/api/editor`, {
+    headers: { "X-Demba-Super-Admin-Key": "CLE-INVALIDE" },
+  });
+  assert.equal(badBridge.status, 401);
+
+  const bridgeSecret =
+    process.env.DEMBA_SUPER_ADMIN_BRIDGE_SECRET ||
+    process.env.EDITOR_MASTER_KEY ||
+    "DLICES-ADMIN-2026";
+  const goodBridge = await fetch(`${BASE}/api/editor`, {
+    headers: {
+      "X-Demba-Super-Admin-Key": bridgeSecret,
+      "X-Demba-Admin-Actor": "superadmin@dembasolution.com",
+    },
+  });
+  assert.equal(goodBridge.status, 200);
+  const bridgeData = await goodBridge.json();
+  assert.equal(bridgeData.authMode, "demba_super_admin_bridge");
+  assert.equal(bridgeData.actor, "superadmin@dembasolution.com");
+  console.log("  ✓ Pont Sécurisé Demba Super Admin (X-Demba-Super-Admin-Key) vérifié");
+
   console.log("\n✅ TOUS LES TESTS DE SÉCURITÉ & MÉTIER D-LICES SONT PASSÉS !");
 }
 

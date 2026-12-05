@@ -11,6 +11,8 @@ const VAULT_DIR = path.join(
 const LEDGER_PATH = path.join(VAULT_DIR, "_editor_ledger.json");
 
 const EDITOR_MASTER_KEY = process.env.EDITOR_MASTER_KEY || "DLICES-ADMIN-2026";
+const DEMBA_BRIDGE_SECRET =
+  process.env.DEMBA_SUPER_ADMIN_BRIDGE_SECRET || EDITOR_MASTER_KEY;
 const UPDATE_SECRET =
   process.env.UPDATE_SIGNING_SECRET || "d-lices-update-hmac-secret-change-in-production-2026";
 const SESSION_SECRET =
@@ -122,6 +124,17 @@ export function verifyEditorMasterKey(provided: string): boolean {
   const a = Buffer.from(provided.trim(), "utf8");
   const b = Buffer.from(EDITOR_MASTER_KEY.trim(), "utf8");
   return a.length === b.length && a.length > 0 && crypto.timingSafeEqual(a, b);
+}
+
+export function verifyDembaBridgeKey(provided?: string | null): boolean {
+  if (!provided) return false;
+  const a = Buffer.from(provided.trim(), "utf8");
+  const b = Buffer.from(DEMBA_BRIDGE_SECRET.trim(), "utf8");
+  return a.length === b.length && a.length > 0 && crypto.timingSafeEqual(a, b);
+}
+
+export function isStandaloneEditorDisabled(): boolean {
+  return process.env.DISABLE_STANDALONE_EDITOR === "true";
 }
 
 export function createEditorSessionCookie(): string {
