@@ -105,6 +105,7 @@ export default function AdminEditeurPage() {
     "Optimisation tickets thermiques 58/80mm\nAmélioration synchro Bluetooth hors-ligne\nZéro altération des données client"
   );
   const [lastRelease, setLastRelease] = useState<ReleasePkg | null>(null);
+  const [standaloneDisabled, setStandaloneDisabled] = useState(false);
 
   const notify = (msg: string) => {
     setToast(msg);
@@ -115,13 +116,15 @@ export default function AdminEditeurPage() {
     setChecking(true);
     try {
       const res = await fetch("/api/editor");
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        const data = await res.json();
         setAuthenticated(true);
+        setStandaloneDisabled(false);
         setLedger(data.ledger);
         setBuiltinReleases(data.builtinReleases || []);
       } else {
         setAuthenticated(false);
+        setStandaloneDisabled(Boolean(data.standaloneDisabled));
       }
     } finally {
       setChecking(false);
@@ -315,47 +318,61 @@ export default function AdminEditeurPage() {
             </div>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-[#6C594E]">
-                Clé Maître Éditeur (EDITOR_MASTER_KEY)
-              </label>
-              <input
-                type="password"
-                required
-                value={masterKey}
-                onChange={(e) => setMasterKey(e.target.value)}
-                placeholder="Saisir la clé maître..."
-                className="input-warm font-mono-code mt-1.5 w-full px-3.5 py-2.5 text-sm"
-              />
-              <p className="mt-1.5 text-[11px] text-[#8F7C70]">
-                Clé démo par défaut :{" "}
-                <button
-                  type="button"
-                  onClick={() => setMasterKey("DLICES-ADMIN-2026")}
-                  className="font-mono-code rounded bg-[#F2EBE0] px-1.5 py-0.5 font-semibold text-[#241813] hover:bg-[#E8DFD3]"
-                >
-                  DLICES-ADMIN-2026
-                </button>
+          {standaloneDisabled ? (
+            <div className="space-y-4 rounded-xl border border-[#25694A]/30 bg-[#EAF5EF] p-4 text-xs text-[#1E523A]">
+              <p className="font-semibold text-[#1E523A]">
+                Administration centralisée dans Demba Super Admin
+              </p>
+              <p className="leading-relaxed">
+                La console autonome <code className="font-mono-code">/admin-editeur</code> est
+                volontairement verrouillée (<code className="font-mono-code">DISABLE_STANDALONE_EDITOR=true</code>).
+                Connectez-vous à <strong>Demba Super Admin</strong> pour gérer les licences,
+                paiements Maketou/directs et mises à jour D-lices.
               </p>
             </div>
-
-            {loginError && (
-              <div className="flex items-center gap-2 rounded-xl border border-[#A64123]/30 bg-[#FEF2EE] p-3 text-xs text-[#A64123]">
-                <ShieldAlert className="h-4 w-4 shrink-0" />
-                <span>{loginError}</span>
+          ) : (
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <label className="text-xs font-semibold uppercase tracking-wide text-[#6C594E]">
+                  Clé Maître Éditeur (EDITOR_MASTER_KEY)
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={masterKey}
+                  onChange={(e) => setMasterKey(e.target.value)}
+                  placeholder="Saisir la clé maître..."
+                  className="input-warm font-mono-code mt-1.5 w-full px-3.5 py-2.5 text-sm"
+                />
+                <p className="mt-1.5 text-[11px] text-[#8F7C70]">
+                  Clé démo par défaut :{" "}
+                  <button
+                    type="button"
+                    onClick={() => setMasterKey("DLICES-ADMIN-2026")}
+                    className="font-mono-code rounded bg-[#F2EBE0] px-1.5 py-0.5 font-semibold text-[#241813] hover:bg-[#E8DFD3]"
+                  >
+                    DLICES-ADMIN-2026
+                  </button>
+                </p>
               </div>
-            )}
 
-            <button
-              type="submit"
-              disabled={busy || !masterKey}
-              className="btn-primary flex w-full items-center justify-center gap-2 py-2.5 text-sm disabled:opacity-50"
-            >
-              <Lock className="h-4 w-4" />
-              {busy ? "Authentification..." : "Accéder au Back-Office Éditeur"}
-            </button>
-          </form>
+              {loginError && (
+                <div className="flex items-center gap-2 rounded-xl border border-[#A64123]/30 bg-[#FEF2EE] p-3 text-xs text-[#A64123]">
+                  <ShieldAlert className="h-4 w-4 shrink-0" />
+                  <span>{loginError}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={busy || !masterKey}
+                className="btn-primary flex w-full items-center justify-center gap-2 py-2.5 text-sm disabled:opacity-50"
+              >
+                <Lock className="h-4 w-4" />
+                {busy ? "Authentification..." : "Accéder au Back-Office Éditeur"}
+              </button>
+            </form>
+          )}
 
           <div className="mt-5 border-t border-[#F2EBE0] pt-4 text-center">
             <Link

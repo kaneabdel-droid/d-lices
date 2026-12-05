@@ -1,0 +1,39 @@
+# ==============================================================================
+# D-lices + DEMBA : Extension Docker Compose (Réseau Privé Interne demba_net)
+# ------------------------------------------------------------------------------
+# Permet à Demba Super Admin de piloter D-lices via http://d-lices:3000/api/editor
+# sans exposer l'administration D-lices publiquement sur Internet.
+# ==============================================================================
+
+services:
+  d-lices:
+    build:
+      context: ./d-lices
+      dockerfile: Dockerfile
+    container_name: demba-d-lices
+    restart: unless-stopped
+    env_file:
+      - ./d-lices/.env.local
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - ENTERPRISE_STORAGE_DIR=.dlices-cloud-vault
+      - DISABLE_STANDALONE_EDITOR=true
+    volumes:
+      - dlices_vault:/app/.dlices-cloud-vault
+    ports:
+      - "127.0.0.1:3001:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - demba_net
+
+volumes:
+  dlices_vault:
+
+networks:
+  demba_net:
+    driver: bridge

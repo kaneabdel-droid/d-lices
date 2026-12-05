@@ -217,6 +217,49 @@ export default function DlicesSuperAdminPanel({
   const activeLicenses = ledger?.licenses.filter((l) => l.status === "active") || [];
   const revokedLicenses = ledger?.licenses.filter((l) => l.status === "revoked") || [];
   const allReleases = [...(ledger?.customReleases || []), ...builtinReleases];
+  const issuedRevenueFcfa = (ledger?.orders || [])
+    .filter((o) => o.status === "issued")
+    .reduce((sum, o) => sum + (o.amountFcfa || 0), 0);
+
+  const exportCsv = () => {
+    if (!ledger) return;
+    const rows = [
+      ["Type", "Reference", "Client", "Telephone", "Niveau", "Canal", "Montant_FCFA", "Statut", "Cle_ou_Date"],
+      ...ledger.orders.map((o) => [
+        "COMMANDE",
+        o.referenceCode,
+        o.buyerName,
+        o.buyerPhone,
+        o.tierCode,
+        o.paymentChannel,
+        String(o.amountFcfa),
+        o.status,
+        o.issuedKey || o.createdAt,
+      ]),
+      ...ledger.licenses.map((l) => [
+        "LICENCE",
+        l.referenceCode,
+        l.buyerName,
+        l.buyerPhone,
+        l.tierCode,
+        l.paymentChannel,
+        String(OFFICIAL_TIERS.find((t) => t.code === l.tierCode)?.priceFcfa || 0),
+        l.status,
+        l.rawKey,
+      ]),
+    ];
+    const csv = rows
+      .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";"))
+      .join("\n");
+    const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `demba-dlices-licences-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    flash("ok", "Export CSV licences & recettes D-lices téléchargé.");
+  };
 
   return (
     <div className="space-y-6 rounded-2xl border border-stone-200 bg-stone-50 p-5 text-stone-900">
@@ -228,18 +271,29 @@ export default function DlicesSuperAdminPanel({
             <h2 className="text-lg font-bold">Module D-lices — Licences, Paiements &amp; Mises à jour</h2>
           </div>
           <p className="mt-0.5 text-xs text-stone-500">
-            Connecté via Pont Sécurisé Demba Super Admin ({actor}) · Domaine officiel dembasolution.com
+            Connecté via Pont Sécurisé Demba Super Admin ({actor}) · Recettes validées :{" "}
+            <strong className="text-emerald-700">{fmtFcfa(issuedRevenueFcfa)}</strong>
           </p>
         </div>
-        <button
-          type="button"
-          onClick={loadLedger}
-          disabled={loading || busy}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-50"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-          Actualiser
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={exportCsv}
+            disabled={!ledger}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-50"
+          >
+            Export CSV
+          </button>
+          <button
+            type="button"
+            onClick={loadLedger}
+            disabled={loading || busy}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            Actualiser
+          </button>
+        </div>
       </div>
 
       {banner && (

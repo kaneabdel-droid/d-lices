@@ -207,6 +207,16 @@ async function run() {
   assert.equal(bridgeData.actor, "superadmin@dembasolution.com");
   console.log("  ✓ Pont Sécurisé Demba Super Admin (X-Demba-Super-Admin-Key) vérifié");
 
+  // 10. Endpoint de monitoring /api/health (Docker / Caddy / Demba Super Admin)
+  const healthRes = await fetch(`${BASE}/api/health`);
+  assert.equal(healthRes.status, 200);
+  const healthData = await healthRes.json();
+  assert.equal(healthData.ok, true);
+  assert.equal(healthData.dembaBridgeReady, true);
+  assert.equal(healthData.supportEmail, "support@dembasolution.com");
+  assert.equal(healthData.supportPhone, "+221 70 848 42 98");
+  console.log("  ✓ Monitoring /api/health & identité Demba Solution vérifiés");
+
   console.log("\n✅ TOUS LES TESTS DE SÉCURITÉ & MÉTIER D-LICES SONT PASSÉS !");
 }
 

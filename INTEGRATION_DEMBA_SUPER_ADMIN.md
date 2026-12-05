@@ -10,36 +10,30 @@ Extrayez `d-lices-pack.zip` dans `C:\.antigravity-ide\DEMBA\` (ou clonez `https:
 
 ```powershell
 Set-Location C:\.antigravity-ide\DEMBA\d-lices
-.\demba-super-admin-bridge\install-into-demba.ps1
+# Détection automatique de votre stack DEMBA + copie automatique (si Next.js) :
+.\demba-super-admin-bridge\install-into-demba.ps1 -AutoCopy
 ```
 
 Ce script :
 - génère un secret cryptographique partagé `DEMBA_SUPER_ADMIN_BRIDGE_SECRET` (256 bits) dans `d-lices\.env.local`,
 - configure automatiquement `dembasolution.com`, `+221 70 848 42 98`, `support@dembasolution.com` et Maketou sans webhook,
-- installe les dépendances (`npm install`) et affiche les 2 lignes à copier dans `DEMBA\.env.local`.
+- détecte la stack de `C:\.antigravity-ide\DEMBA` (**Next.js**, **Express/Node.js** ou **PHP/Laravel**) et propose le connecteur adapté.
 
 ---
 
 ## Étape 2 — Brancher l'onglet D-lices dans **Demba Super Admin**
 
-1. **Copiez le proxy API serveur-à-serveur** :
-   - Source : `d-lices\demba-super-admin-bridge\api-proxy-route.ts`
-   - Destination dans DEMBA : `app\api\super-admin\d-lices\route.ts` *(ou votre dossier API Super Admin)*
-   - Reliez `requireDembaSuperAdmin()` à votre contrôle de session Super Admin existant.
+Choisissez le connecteur correspondant à votre backend **Demba Super Admin** dans `demba-super-admin-bridge/` :
+- **Next.js App Router** : `api-proxy-route.ts` → `app/api/super-admin/d-lices/route.ts` + `DlicesSuperAdminPanel.tsx` (avec Export CSV comptable FCFA)
+- **Express / Node.js** : `express-proxy-router.js` (`app.use('/api/super-admin/d-lices', requireSuperAdmin, dlicesRouter)`)
+- **PHP / Laravel** : `php-proxy.php` (à protéger par votre session Super Admin)
+- **Docker multi-services** : `docker-compose.demba-addon.yml` (réseau privé interne `demba_net` + healthcheck `/api/health`)
 
-2. **Copiez le panneau React autonome (zéro dépendance interne à D-lices)** :
-   - Source : `d-lices\demba-super-admin-bridge\DlicesSuperAdminPanel.tsx`
-   - Destination dans DEMBA : `components\DlicesSuperAdminPanel.tsx`
-   - Ajoutez un onglet ou une route **« D-lices »** dans **Demba Super Admin** qui rend :
-     ```tsx
-     <DlicesSuperAdminPanel proxyEndpoint="/api/super-admin/d-lices" />
-     ```
-
-3. **Ajoutez dans `DEMBA\.env.local`** les 2 variables affichées par le script PowerShell :
-   ```env
-   DLICES_INTERNAL_URL=http://127.0.0.1:3001
-   DEMBA_SUPER_ADMIN_BRIDGE_SECRET=<secret_généré_à_l_étape_1>
-   ```
+Ajoutez dans `DEMBA\.env.local` les 2 variables affichées par le script PowerShell :
+```env
+DLICES_INTERNAL_URL=http://127.0.0.1:3001
+DEMBA_SUPER_ADMIN_BRIDGE_SECRET=<secret_généré_à_l_étape_1>
+```
 
 ---
 

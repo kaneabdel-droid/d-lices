@@ -1,7 +1,12 @@
 # ==============================================================================
-# D-lices -> DEMBA & Demba Super Admin : Script d'installation Windows
+# D-lices -> DEMBA & Demba Super Admin : Script d'installation Windows Intelligent
 # Exécutez ce script depuis PowerShell dans C:\.antigravity-ide\DEMBA\d-lices
+# Option : .\demba-super-admin-bridge\install-into-demba.ps1 -AutoCopy
 # ==============================================================================
+
+param(
+    [switch]$AutoCopy
+)
 
 $ErrorActionPreference = "Stop"
 
@@ -11,6 +16,7 @@ Write-Host "================================================================" -F
 
 $DlicesDir = (Get-Location).Path
 $DembaRoot = Split-Path -Parent $DlicesDir
+$BridgeDir = Join-Path $DlicesDir "demba-super-admin-bridge"
 
 function New-HexSecret {
     $bytes = New-Object byte[] 32
@@ -63,15 +69,59 @@ Write-Host "1) Installation des dépendances npm dans $DlicesDir..." -Foreground
 npm install
 
 Write-Host ""
+Write-Host "2) Auto-détection de l'architecture du dossier parent ($DembaRoot)..." -ForegroundColor Cyan
+
+$NextSrcApp = Join-Path $DembaRoot "src\app"
+$NextApp = Join-Path $DembaRoot "app"
+$DetectedStack = "Générique"
+
+if (Test-Path $NextSrcApp) {
+    $DetectedStack = "Next.js (src/app)"
+    $TargetProxyDir = Join-Path $NextSrcApp "api\super-admin\d-lices"
+    $TargetCompDir = Join-Path $DembaRoot "src\components"
+    Write-Host "   -> Projet Next.js (src/app) détecté !" -ForegroundColor Green
+    if ($AutoCopy) {
+        New-Item -ItemType Directory -Force -Path $TargetProxyDir | Out-Null
+        New-Item -ItemType Directory -Force -Path $TargetCompDir | Out-Null
+        Copy-Item (Join-Path $BridgeDir "api-proxy-route.ts") (Join-Path $TargetProxyDir "route.ts") -Force
+        Copy-Item (Join-Path $BridgeDir "DlicesSuperAdminPanel.tsx") (Join-Path $TargetCompDir "DlicesSuperAdminPanel.tsx") -Force
+        Write-Host "   [COPIÉ] $TargetProxyDir\route.ts" -ForegroundColor Green
+        Write-Host "   [COPIÉ] $TargetCompDir\DlicesSuperAdminPanel.tsx" -ForegroundColor Green
+    }
+} elseif (Test-Path $NextApp) {
+    $DetectedStack = "Next.js (app)"
+    $TargetProxyDir = Join-Path $NextApp "api\super-admin\d-lices"
+    $TargetCompDir = Join-Path $DembaRoot "components"
+    Write-Host "   -> Projet Next.js (app) détecté !" -ForegroundColor Green
+    if ($AutoCopy) {
+        New-Item -ItemType Directory -Force -Path $TargetProxyDir | Out-Null
+        New-Item -ItemType Directory -Force -Path $TargetCompDir | Out-Null
+        Copy-Item (Join-Path $BridgeDir "api-proxy-route.ts") (Join-Path $TargetProxyDir "route.ts") -Force
+        Copy-Item (Join-Path $BridgeDir "DlicesSuperAdminPanel.tsx") (Join-Path $TargetCompDir "DlicesSuperAdminPanel.tsx") -Force
+        Write-Host "   [COPIÉ] $TargetProxyDir\route.ts" -ForegroundColor Green
+        Write-Host "   [COPIÉ] $TargetCompDir\DlicesSuperAdminPanel.tsx" -ForegroundColor Green
+    }
+} elseif ((Test-Path (Join-Path $DembaRoot "composer.json")) -or (Test-Path (Join-Path $DembaRoot "index.php"))) {
+    $DetectedStack = "PHP / Laravel"
+    Write-Host "   -> Projet PHP détecté ! Utilisez : $BridgeDir\php-proxy.php" -ForegroundColor Green
+} elseif (Test-Path (Join-Path $DembaRoot "package.json")) {
+    $DetectedStack = "Node.js / Express"
+    Write-Host "   -> Projet Node.js détecté ! Utilisez : $BridgeDir\express-proxy-router.js" -ForegroundColor Green
+}
+
+Write-Host ""
 Write-Host "================================================================" -ForegroundColor Green
-Write-Host "  Variables à ajouter dans votre projet DEMBA ($DembaRoot\.env.local) :" -ForegroundColor Green
+Write-Host "  Variables à ajouter dans $DembaRoot\.env.local (Stack : $DetectedStack) :" -ForegroundColor Green
 Write-Host "================================================================" -ForegroundColor Green
 Write-Host "DLICES_INTERNAL_URL=http://127.0.0.1:3001"
 Write-Host "DEMBA_SUPER_ADMIN_BRIDGE_SECRET=$BridgeSecret"
 Write-Host ""
-Write-Host "Fichiers prêts à copier dans Demba Super Admin :" -ForegroundColor Cyan
-Write-Host "  - API Proxy  : $DlicesDir\demba-super-admin-bridge\api-proxy-route.ts"
-Write-Host "  - Composant  : $DlicesDir\demba-super-admin-bridge\DlicesSuperAdminPanel.tsx"
+Write-Host "Proxies disponibles dans $BridgeDir :" -ForegroundColor Cyan
+Write-Host "  - Next.js  : api-proxy-route.ts + DlicesSuperAdminPanel.tsx"
+Write-Host "  - Express  : express-proxy-router.js"
+Write-Host "  - PHP      : php-proxy.php"
+Write-Host "  - Docker   : docker-compose.demba-addon.yml"
 Write-Host ""
-Write-Host "Pour démarrer D-lices sur le port 3001 (sans conflit avec DEMBA sur 3000) :" -ForegroundColor Yellow
+Write-Host "Astuce : relancez avec -AutoCopy pour copier automatiquement le bridge dans Next.js." -ForegroundColor Yellow
+Write-Host "Pour démarrer D-lices sur le port 3001 :" -ForegroundColor Yellow
 Write-Host "  npm run dev -- -p 3001"
