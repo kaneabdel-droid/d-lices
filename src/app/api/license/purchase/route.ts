@@ -50,12 +50,52 @@ export async function POST(req: NextRequest) {
       enterprise: process.env.MAKETOU_URL_ENTERPRISE,
       network: process.env.MAKETOU_URL_NETWORK,
     };
+    const tierMaketouProductIds: Record<LicenseTierCode, string | undefined> = {
+      starter: process.env.MAKETOU_PRODUCT_ID_STARTER || process.env.MAKETOU_PRODUCT_ID,
+      pro: process.env.MAKETOU_PRODUCT_ID_PRO || process.env.MAKETOU_PRODUCT_ID,
+      enterprise: process.env.MAKETOU_PRODUCT_ID_ENTERPRISE || process.env.MAKETOU_PRODUCT_ID,
+      network: process.env.MAKETOU_PRODUCT_ID_NETWORK || process.env.MAKETOU_PRODUCT_ID,
+    };
     const directProductUrl = tierMaketouUrls[tier.code as LicenseTierCode];
-    const maketouUrl =
+    let maketouUrl =
       paymentChannel === "maketou"
         ? directProductUrl ||
-          `${maketouStoreBase}?plan=${tier.code}&ref=${referenceCode}&amount=${tier.priceFcfa}`
+        `${maketouStoreBase}?plan=${tier.code}&ref=${referenceCode}&amount=${tier.priceFcfa}`
         : undefined;
+
+    if (paymentChannel === "maketou" && process.env.MAKETOU_API_KEY) {
+      const productDocumentId = tierMaketouProductIds[tier.code as LicenseTierCode];
+      if (productDocumentId) {
+        try {
+          const maketouApiUrl = (process.env.MAKETOU_API_URL || "https://api.maketou.net").replace(/\/+$/, "");
+          const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://d-lices.dembasolution.com").replace(/\/+$/, "");
+          const mRes = await fetch(`${maketouApiUrl}/api/v1/stores/cart/checkout`, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${process.env.MAKETOU_API_KEY}`,
+              Accept: "application/json",
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              productDocumentId,
+              email: buyerEmail || "client@dembasolution.com",
+              firstName: String(buyerName).trim(),
+              lastName: "D-lices",
+              phone: String(buyerPhone).trim(),
+              redirectURL: `${appUrl}/installer?ref=${encodeURIComponent(referenceCode)}`,
+              meta: { paymentId: referenceCode, tierCode: tier.code },
+            }),
+            signal: AbortSignal.timeout(15000),
+          });
+          const mData = await mRes.json().catch(() => null);
+          if (mRes.ok && mData?.redirectUrl) {
+            maketouUrl = mData.redirectUrl;
+          }
+        } catch {
+          // Repli automatique sur le lien boutique Maketou direct
+        }
+      }
+    }
 
     let issuedKey: string | undefined;
     let maskedKey: string | undefined;
@@ -112,7 +152,7 @@ export async function POST(req: NextRequest) {
         issuedKey,
         maskedKey,
         bankDetails: {
-          iban: process.env.DIRECT_BANK_IBAN || "CI93 CI00 8011 1100 1234 5678 9012",
+          iban: process.env.DIRECT_BANK_IBAN || "SN048 08002 01057183001 43",
           holder: process.env.DIRECT_BANK_HOLDER || "DEMBA SOLUTION / D-LICES",
           cashDeskPhone: process.env.DIRECT_CASH_PHONE || "+221 70 848 42 98",
           supportEmail: process.env.SUPPORT_EMAIL || "support@dembasolution.com",
