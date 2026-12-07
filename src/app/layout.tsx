@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import IosInstallBanner from "@/components/IosInstallBanner";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -35,8 +36,8 @@ export const metadata: Metadata = {
     title: "D-lices",
   },
   icons: {
-    icon: "/icons/icon-192.jpg",
-    apple: "/icons/icon-512.jpg",
+    icon: "/icons/icon-192.png",
+    apple: "/icons/icon-512.png",
   },
 };
 
@@ -58,6 +59,7 @@ export default function RootLayout({
       className={`${fraunces.variable} ${jakarta.variable} ${jetbrains.variable} h-full`}
     >
       <body className="min-h-full bg-[#FAF6F0] text-[#241813] antialiased selection:bg-[#C07324]/20 selection:text-[#241813]">
+        <IosInstallBanner />
         {children}
       </body>
     </html>

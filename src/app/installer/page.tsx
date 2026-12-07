@@ -147,8 +147,29 @@ export default function InstallerLandingPage() {
                 href="/"
                 className="btn-primary inline-flex items-center gap-2 px-5 py-3 text-sm"
               >
-                <Download className="h-4 w-4" /> Essayer &amp; Installer D-lices
+                <Download className="h-4 w-4" /> Ouvrir / Installer (Mobile &amp; Web)
               </Link>
+              <a
+                href="/downloads/D-LICES-Setup.exe"
+                download
+                className="inline-flex items-center gap-2 rounded-xl border border-[#E9C186]/40 bg-[#C07324]/25 px-4 py-3 text-sm font-semibold text-white hover:bg-[#C07324]/40"
+              >
+                <Download className="h-4 w-4 text-[#F2C382]" /> Windows (.exe)
+              </a>
+              <a
+                href="/downloads/D-LICES-Installer-Mac.command"
+                download
+                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/15"
+              >
+                macOS (.command)
+              </a>
+              <a
+                href="/downloads/D-LICES-Installer-Linux.sh"
+                download
+                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/15"
+              >
+                Linux (.sh)
+              </a>
               <a
                 href="#tarifs"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white hover:bg-white/15"
@@ -223,9 +244,8 @@ export default function InstallerLandingPage() {
                 key={tier.code}
                 type="button"
                 onClick={() => setSelectedTier(tier.code)}
-                className={`bakery-card relative flex flex-col justify-between p-5 text-left ${
-                  active ? "border-[#C07324] bg-[#FDF3E4] ring-2 ring-[#C07324]/30" : ""
-                }`}
+                className={`bakery-card relative flex flex-col justify-between p-5 text-left ${active ? "border-[#C07324] bg-[#FDF3E4] ring-2 ring-[#C07324]/30" : ""
+                  }`}
               >
                 {tier.badge && (
                   <span className="absolute right-3 top-3 rounded-full bg-[#221611] px-2.5 py-0.5 text-[10px] font-semibold text-[#F2C382]">
@@ -268,11 +288,10 @@ export default function InstallerLandingPage() {
                 key={id}
                 type="button"
                 onClick={() => setChannel(id as "maketou" | "direct_cash" | "direct_transfer")}
-                className={`rounded-xl border px-3 py-2.5 text-xs font-semibold ${
-                  channel === id
+                className={`rounded-xl border px-3 py-2.5 text-xs font-semibold ${channel === id
                     ? "border-[#C07324] bg-[#FDF3E4] text-[#241813]"
                     : "border-[#E8DFD3] text-[#6C594E]"
-                }`}
+                  }`}
               >
                 {lbl}
               </button>
