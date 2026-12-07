@@ -14,9 +14,15 @@ Write-Host "================================================================" -F
 Write-Host "  Intégration D-lices dans DEMBA & Demba Super Admin" -ForegroundColor Yellow
 Write-Host "================================================================" -ForegroundColor Yellow
 
-$DlicesDir = (Get-Location).Path
+$BridgeDir = $PSScriptRoot
+$DlicesDir = Split-Path -Parent $BridgeDir
 $DembaRoot = Split-Path -Parent $DlicesDir
-$BridgeDir = Join-Path $DlicesDir "demba-super-admin-bridge"
+
+if (-not (Test-Path (Join-Path $DlicesDir "package.json"))) {
+    Write-Host "[ERREUR] package.json introuvable dans $DlicesDir." -ForegroundColor Red
+    Write-Host "Vérifiez que d-lices-pack.zip a bien été extrait dans C:\.antigravity-ide\DEMBA\d-lices." -ForegroundColor Yellow
+    exit 1
+}
 
 function New-HexSecret {
     $bytes = New-Object byte[] 32
@@ -66,7 +72,12 @@ SUPPORT_EMAIL=support@dembasolution.com
 
 Write-Host ""
 Write-Host "1) Installation des dépendances npm dans $DlicesDir..." -ForegroundColor Cyan
-npm install
+Push-Location $DlicesDir
+try {
+    npm install
+} finally {
+    Pop-Location
+}
 
 Write-Host ""
 Write-Host "2) Auto-détection de l'architecture du dossier parent ($DembaRoot)..." -ForegroundColor Cyan
