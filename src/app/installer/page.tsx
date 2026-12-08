@@ -205,6 +205,19 @@ export default function InstallerLandingPage() {
         </div>
       </section>
 
+
+      {/* Recommandation sécurité : Installation Locale + Compte Cloud */}
+      <section id="recommandation-cloud-dlices" className="mx-auto max-w-6xl px-4 pt-8 lg:px-8">
+        <div className="rounded-2xl border border-[#C07324]/40 bg-[#FFF8EE] p-5 sm:p-6 text-[#241813] shadow-sm space-y-2">
+          <p className="text-sm font-bold text-[#9A5612]">
+            Recommandation importante pour protéger vos données :
+          </p>
+          <p className="text-xs sm:text-sm leading-relaxed text-[#4A372D]">
+            Nous recommandons vivement d&apos;<strong>installer D-lices en local sur au moins un appareil</strong> (PC, Mac, tablette ou téléphone) pour travailler sans coupure hors-ligne, <strong>et de créer/activer un compte Cloud</strong> (sauvegarde chiffrée) afin d&apos;éviter toute perte de données en cas de perte, vol ou panne de votre appareil.
+          </p>
+        </div>
+      </section>
+
       {/* Points forts */}
       <section className="mx-auto max-w-6xl px-4 py-12 lg:px-8">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

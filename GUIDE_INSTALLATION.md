@@ -132,3 +132,13 @@ Aucun webhook n'est nécessaire :
 - **Site & Application** : `https://dembasolution.com`
 - **Email Support** : `support@dembasolution.com`
 - **Téléphone / WhatsApp** : `+221 70 848 42 98`
+
+
+---
+
+## Recommandation essentielle : Installation Locale + Sauvegarde Cloud
+
+Pour sécuriser durablement l'activité de votre boulangerie-pâtisserie :
+
+1. **Installez D-lices en local sur au moins un appareil** (PC Windows `.exe`, Mac `.command`, Linux `.sh`, ou Mobile Android/iOS via PWA) afin de continuer à encaisser et produire même sans connexion Internet.
+2. **Créez un compte Cloud / activez la synchronisation Cloud Privé** (onglet *Synchro & Sauvegarde*) pour protéger automatiquement vos ventes, stocks et recettes : en cas de perte, vol ou panne de votre appareil, vos données restent récupérables en quelques secondes sur un nouvel appareil.
