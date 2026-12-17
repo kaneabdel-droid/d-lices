@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plaquette Commerciale — D-lices | Demba Solution</title>
+  <style>
+    :root {
+      --primary: #7c2d12;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --dark: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --bg: #fafaf9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--dark);
+      background: #f5f5f4;
+      line-height: 1.5;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--dark);
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .toolbar button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .toolbar button:hover { opacity: 0.92; }
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 20px auto;
+      background: #fff;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      padding: 16mm 16mm 14mm;
+    }
+    .hero {
+      background: linear-gradient(135deg, #7c2d12 0%, #b45309 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .hero h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+    .hero p { font-size: 13.5px; opacity: 0.94; margin-top: 6px; max-width: 430px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .badge {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .hero-box {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 10px;
+      padding: 12px 16px;
+      text-align: center;
+      min-width: 155px;
+    }
+    .hero-box .big { font-size: 20px; font-weight: 800; }
+    .hero-box .small { font-size: 11px; opacity: 0.9; }
+
+    h2 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 16px 0 10px;
+      border-bottom: 2px solid var(--accent-light);
+      padding-bottom: 4px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .card h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 4px;
+    }
+    .card p {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .tech-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .tech-item {
+      background: var(--accent-light);
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .tech-item strong { display: block; font-size: 12px; color: var(--primary); margin-bottom: 2px; }
+    .tech-item span { font-size: 11px; color: var(--dark); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+    tr:nth-child(even) td { background: var(--bg); }
+    .price { font-weight: 800; color: var(--primary); font-size: 13px; }
+
+    .footer {
+      margin-top: 18px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--dark);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+    .footer strong { color: #fbbf24; }
+
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none; }
+      .page { margin: 0; box-shadow: none; width: 100%; min-height: auto; padding: 12mm; }
+      @page { size: A4; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span><strong>D-lices</strong> — Plaquette Commerciale (A4)</span>
+    <button onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+  </div>
+
+  <div class="page">
+    <div class="hero">
+      <div>
+        <h1>D-lices</h1>
+        <p>Le logiciel de gestion complet pour <strong>Boulangeries, Pâtisseries &amp; Réseaux de Kiosques</strong> — fonctionnant avec ou sans Internet.</p>
+        <div class="badge-row">
+          <span class="badge">100 % Hors-Ligne</span>
+          <span class="badge">Licence à vie</span>
+          <span class="badge">Mobile · Tablette · PC</span>
+          <span class="badge">Tickets 58/80 mm &amp; WhatsApp</span>
+        </div>
+      </div>
+      <div class="hero-box">
+        <div class="small">À partir de</div>
+        <div class="big">50 000 FCFA</div>
+        <div class="small">Paiement unique · Zéro abonnement</div>
+      </div>
+    </div>
+
+    <h2>Fonctionnalités Métier</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>🥖 Production &amp; Fiches Recettes</h3>
+        <p>Déduction automatique des intrants (farine 50 kg, beurre, levure, œufs, sucre, emballages), calcul du rendement réel par sac 50 kg et coût de revient exact.</p>
+      </div>
+      <div class="card">
+        <h3>🧾 Caisse (POS) &amp; Mobile Money</h3>
+        <p>Tarif Détail &amp; Kiosque, paiements Cash (rendu monnaie), Wave, Orange Money, MTN MoMo, Moov Money, Virement &amp; Mixte. Reçus WhatsApp en 1 clic.</p>
+      </div>
+      <div class="card">
+        <h3>🎂 Commandes &amp; Cérémonies</h3>
+        <p>Gestion des mariages, baptêmes et anniversaires : devis WhatsApp, suivi des acomptes, avancement au fournil et encaissement du solde.</p>
+      </div>
+      <div class="card">
+        <h3>🚚 Distributeurs, Kiosques &amp; Livraisons</h3>
+        <p>Suivi des quotas, dotations et créances par kiosque ou boutique. Signature tactile au doigt sur l’écran lors de chaque livraison.</p>
+      </div>
+      <div class="card">
+        <h3>♻️ Retours &amp; Revente en Vrac</h3>
+        <p>Conditionnement des invendus par sac (pain sec, chapelure, alimentation bétail) et calcul du taux de récupération financière.</p>
+      </div>
+      <div class="card">
+        <h3>📊 Rapport Z, Paie Équipe &amp; RBAC</h3>
+        <p>Clôture journalière avec contrôle d’écart Espèces/Mobile Money, paie (salaires, avances, primes), export CSV et accès par code PIN sécurisé.</p>
+      </div>
+    </div>
+
+    <h2>Technologie &amp; Synchronisation Multi-Appareils</h2>
+    <div class="tech-strip">
+      <div class="tech-item">
+        <strong>📱 Synchro QR Code (0 Internet)</strong>
+        <span>Transférez ventes, stocks et fournées entre téléphone, tablette et PC par simple scan caméra.</span>
+      </div>
+      <div class="tech-item">
+        <strong>📡 Synchro Bluetooth / AirDrop</strong>
+        <span>Partage local instantané entre postes via paquets signés et sécurisés <code>.dlices</code>.</span>
+      </div>
+      <div class="tech-item">
+        <strong>🔐 Cloud Privé Chiffré</strong>
+        <span>Sauvegarde et synchronisation chiffrées AES-256-GCM + HMAC-SHA256 sur votre espace privé.</span>
+      </div>
+    </div>
+
+    <h2>Tarifs — Licence à Vie (Sans Abonnement Mensuel)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Formule</th>
+          <th>Postes inclus</th>
+          <th>Tarif unique</th>
+          <th>Adaptée à</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Starter</strong></td>
+          <td>2 postes</td>
+          <td class="price">50 000 FCFA</td>
+          <td>Petite boulangerie / pâtisserie (1 caisse + gérant)</td>
+        </tr>
+        <tr>
+          <td><strong>Pro</strong></td>
+          <td>5 postes</td>
+          <td class="price">75 000 FCFA</td>
+          <td>Boulangerie active avec fournil, caisse et livreurs</td>
+        </tr>
+        <tr>
+          <td><strong>Entreprise</strong></td>
+          <td>15 postes</td>
+          <td class="price">100 000 FCFA</td>
+          <td>Grande boulangerie multi-caisses &amp; kiosques</td>
+        </tr>
+        <tr>
+          <td><strong>Réseau</strong></td>
+          <td>50 postes</td>
+          <td class="price">200 000 FCFA</td>
+          <td>Groupe de boulangeries &amp; large réseau de distribution</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer">
+      <div>
+        <strong>Demba Solution</strong> — Démonstration &amp; Activation immédiate<br />
+        <span>Site : <strong>https://dembasolution.com</strong></span>
+      </div>
+      <div style="text-align: right;">
+        <div>WhatsApp / Tél : <strong>+221 70 848 42 98</strong></div>
+        <div>Email : <strong>support@dembasolution.com</strong></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+

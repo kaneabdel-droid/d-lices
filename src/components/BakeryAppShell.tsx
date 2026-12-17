@@ -1088,6 +1088,40 @@ export default function BakeryAppShell() {
                   onAddEntry={handleAddAccountingEntry}
                   onCloseRegister={handleCloseRegister}
                   onAddPayroll={handleAddPayroll}
+                  onChangeAccountingCountry={(pays) => {
+                    setState((prev) => ({
+                      ...prev,
+                      organization: { ...prev.organization, accountingCountry: pays },
+                    }));
+                    notify(`Référentiel comptable changé (${pays})`);
+                  }}
+                  onChangeAccountingTaxId={(taxId) => {
+                    setState((prev) => ({
+                      ...prev,
+                      organization: { ...prev.organization, accountingTaxId: taxId },
+                    }));
+                  }}
+                  onAddDoubleEntry={(item) => {
+                    setState((prev) => ({
+                      ...prev,
+                      doubleEntryJournal: [item, ...(prev.doubleEntryJournal ?? [])],
+                    }));
+                    notify(`Écriture ${item.pieceRef} enregistrée en partie double.`);
+                  }}
+                  onDeleteDoubleEntry={(id) => {
+                    setState((prev) => ({
+                      ...prev,
+                      doubleEntryJournal: (prev.doubleEntryJournal ?? []).filter((e) => e.id !== id),
+                    }));
+                    notify("Écriture manuelle supprimée.");
+                  }}
+                  onAddCustomAccount={(acc) => {
+                    setState((prev) => ({
+                      ...prev,
+                      customAccounts: [...(prev.customAccounts ?? []), acc],
+                    }));
+                    notify(`Compte ${acc.numero} — ${acc.libelle} ajouté au plan comptable.`);
+                  }}
                 />
               )}
               {activeTab === "sync" && (

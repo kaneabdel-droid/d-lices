@@ -14,17 +14,22 @@ import {
   Printer,
   Users,
   Wallet,
+  Globe,
 } from "lucide-react";
 import type {
   AccountingEntry,
   BakeryAppState,
   CashRegisterClosure,
+  CustomAccountItem,
+  DoubleEntryJournalItem,
   PaymentMethod,
   PayrollRecord,
 } from "@/lib/types";
+import type { CodePays } from "@/lib/comptabilite/referentielsPays";
 import { formatMoney, PAYMENT_LABELS, ROLE_LABELS } from "@/lib/demo-store";
 import { buildWhatsAppUrl, type ThermalReceiptData } from "@/lib/receipts";
 import ThermalReceiptModal from "../ThermalReceiptModal";
+import LiasseFiscalePanel from "./LiasseFiscalePanel";
 
 interface AccountingViewProps {
   state: BakeryAppState;
@@ -32,6 +37,11 @@ interface AccountingViewProps {
   onAddEntry: (entry: Omit<AccountingEntry, "id" | "recordedBy" | "entryDate">) => void;
   onCloseRegister: (payload: Omit<CashRegisterClosure, "id" | "closureCode" | "closedAt" | "closedBy">) => void;
   onAddPayroll: (payload: Omit<PayrollRecord, "id" | "paidAt" | "recordedBy">) => void;
+  onChangeAccountingCountry: (pays: CodePays) => void;
+  onChangeAccountingTaxId: (taxId: string) => void;
+  onAddDoubleEntry: (item: DoubleEntryJournalItem) => void;
+  onDeleteDoubleEntry: (id: string) => void;
+  onAddCustomAccount: (acc: CustomAccountItem) => void;
 }
 
 const PAYROLL_TYPE_LABEL: Record<PayrollRecord["recordType"], string> = {
@@ -46,9 +56,14 @@ export default function AccountingView({
   onAddEntry,
   onCloseRegister,
   onAddPayroll,
+  onChangeAccountingCountry,
+  onChangeAccountingTaxId,
+  onAddDoubleEntry,
+  onDeleteDoubleEntry,
+  onAddCustomAccount,
 }: AccountingViewProps) {
   const { currency } = state.organization;
-  const [subTab, setSubTab] = useState<"ledger" | "zreport" | "payroll">("ledger");
+  const [subTab, setSubTab] = useState<"ledger" | "liasse" | "zreport" | "payroll">("ledger");
   const [receiptModalData, setReceiptModalData] = useState<ThermalReceiptData | null>(null);
 
   // --- Écriture comptable ---
@@ -239,6 +254,15 @@ export default function AccountingView({
               }`}
             >
               <Calculator className="h-3.5 w-3.5" /> Journal
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab("liasse")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
+                subTab === "liasse" ? "bg-[#221611] text-white" : "text-[#6C594E]"
+              }`}
+            >
+              <Globe className="h-3.5 w-3.5" /> Liasse &amp; Plans Multi-Pays
             </button>
             <button
               type="button"
@@ -773,6 +797,17 @@ export default function AccountingView({
             </div>
           </div>
         </div>
+      )}
+
+      {subTab === "liasse" && (
+        <LiasseFiscalePanel
+          state={state}
+          onChangeCountry={onChangeAccountingCountry}
+          onChangeTaxId={onChangeAccountingTaxId}
+          onAddDoubleEntry={onAddDoubleEntry}
+          onDeleteDoubleEntry={onDeleteDoubleEntry}
+          onAddCustomAccount={onAddCustomAccount}
+        />
       )}
 
       <ThermalReceiptModal data={receiptModalData} onClose={() => setReceiptModalData(null)} />

@@ -344,6 +344,30 @@ export interface PayrollRecord {
   recordedBy: string;
 }
 
+export interface DoubleEntryLine {
+  compteNumero: string;
+  compteLibelle: string;
+  debit: number;
+  credit: number;
+}
+
+export interface DoubleEntryJournalItem {
+  id: string;
+  date: string;
+  journalCode: "VT" | "AC" | "BQ" | "CA" | "PA" | "OD";
+  pieceRef: string;
+  libelle: string;
+  source: "auto" | "manual";
+  lignes: DoubleEntryLine[];
+}
+
+export interface CustomAccountItem {
+  numero: string;
+  libelle: string;
+  classe: number;
+  codeSyscohada?: string;
+}
+
 export interface BakeryAppState {
   organization: {
     name: string;
@@ -354,6 +378,8 @@ export interface BakeryAppState {
     currency: CurrencyCode;
     appVersion: string;
     featureFlags: Record<string, boolean>;
+    accountingCountry?: "SN" | "CEMAC" | "MA" | "MR" | "NG" | "GH" | "GM";
+    accountingTaxId?: string;
   };
   products: Product[];
   inputs: RawInput[];
@@ -366,6 +392,8 @@ export interface BakeryAppState {
   accounting: AccountingEntry[];
   closures: CashRegisterClosure[];
   payrollRecords: PayrollRecord[];
+  doubleEntryJournal?: DoubleEntryJournalItem[];
+  customAccounts?: CustomAccountItem[];
   collaborators: CollaboratorUser[];
   currentUserId: string;
   license: LicenseState;
