@@ -19,6 +19,7 @@ export const LICENSE_TIERS: LicenseTier[] = [
     features: [
       "Clé d'installation à durée illimitée",
       "Jusqu'à 2 postes (ex: 1 caisse + 1 téléphone)",
+      "Comptabilité générale & Liasse fiscale multi-pays (SYSCOHADA, Maroc, Mauritanie, Gambie…)",
       "Synchro Cloud Entreprise + QR Code & Bluetooth",
       "Mises à jour par code sans perte de données",
     ],
@@ -36,6 +37,7 @@ export const LICENSE_TIERS: LicenseTier[] = [
       "Clé d'installation à durée illimitée",
       "Jusqu'à 5 postes simultanés multi-profils",
       "Cérémonies + Distributeurs + Retours en vrac/sac",
+      "Comptabilité partie double, Balance & Liasse SYSCOHADA / CGNC Maroc / PCGM Mauritanie / Gambie",
       "Synchro Cloud Privé AES-256 + QR & Bluetooth",
       "Sécurité anti-clonage & Mises à jour rapides",
     ],
@@ -51,6 +53,7 @@ export const LICENSE_TIERS: LicenseTier[] = [
     features: [
       "Clé d'installation à durée illimitée",
       "Jusqu'à 15 postes (caisses, kiosques, livreurs)",
+      "Comptabilité & Liasse fiscale multi-pays (Bilan, CPC/SIG, TFT, 36 Notes)",
       "RBAC avancé & Journal d'audit sécurité temps réel",
       "Cloud Privé d'entreprise multi-points de vente",
     ],
@@ -66,6 +69,7 @@ export const LICENSE_TIERS: LicenseTier[] = [
     features: [
       "Clé d'installation à durée illimitée",
       "Jusqu'à 50 postes synchronisés (Cloud + Local)",
+      "Comptabilité consolidée & Liasse SYSCOHADA, Maroc, Mauritanie, Gambie, Ghana, Nigeria",
       "Multi-fournils, flotte livraisons & API Cloud privée",
       "Priorité support & déploiement clé en main",
     ],

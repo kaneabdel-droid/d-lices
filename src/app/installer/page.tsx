@@ -10,6 +10,7 @@ import {
   Cloud,
   Download,
   Flame,
+  Globe,
   KeyRound,
   Printer,
   QrCode,
@@ -51,6 +52,11 @@ const HIGHLIGHTS = [
     icon: ShieldCheck,
     title: "Clé Illimitée Anti-Clonage & MAJ par Code",
     desc: "Licence à vie multi-postes signée HMAC-SHA256 et mises à jour rapides par code sans jamais toucher aux données client.",
+  },
+  {
+    icon: Globe,
+    title: "Comptabilité & Liasse Fiscale Multi-Pays",
+    desc: "Plans comptables & liasses imprimables (Bilan, Compte de Résultat/CPC, TFT, Notes) : SYSCOHADA (UEMOA/CEMAC), Maroc (CGNC), Mauritanie (PCGM), Gambie, Ghana & Nigeria.",
   },
 ];
 
